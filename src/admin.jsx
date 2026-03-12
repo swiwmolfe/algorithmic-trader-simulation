@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from './auth.jsx';
-import { loadTeams, createTeam, setCompState, listenCompState, listenAllCompSubmissions, loadAllCompSubmissions, clearAllCompSubmissions } from './db.js';
+import { loadTeams, createTeam, deleteTeam, setCompState, listenCompState, listenAllCompSubmissions, loadAllCompSubmissions, clearAllCompSubmissions } from './db.js';
 
 const PMT=[{v:1,l:"Eff Spread"},{v:2,l:"Impl Short"},{v:3,l:"VWAP"},{v:4,l:"Close Price"}];
 const sP={padding:"10px 16px",borderRadius:8,border:"none",cursor:"pointer",background:"linear-gradient(135deg,#2563eb,#3b82f6)",color:"#fff",fontSize:12,fontWeight:600};
@@ -175,11 +175,14 @@ export default function AdminPanel() {
           <button onClick={refreshTeams} style={sS}>Refresh</button>
         </div>
         {teams.length===0&&<div style={{padding:20,textAlign:"center",color:"#475569",fontSize:12}}>No teams yet for {courseSection}</div>}
-        {teams.map(t=><div key={t._id} style={{padding:"10px 12px",marginBottom:6,borderRadius:8,backgroundColor:cBg,border:cBd}}>
-          <div style={{fontSize:13,fontWeight:600}}>{t.name}</div>
-          <div style={{fontSize:10,color:"#64748b",marginTop:2}}>
-            {t.members.length===0?"No members yet":t.members.map(m=>`${m.displayName||m.email} (P${m.playerRole})`).join(" · ")}
+        {teams.map(t=><div key={t._id} style={{padding:"10px 12px",marginBottom:6,borderRadius:8,backgroundColor:cBg,border:cBd,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div>
+            <div style={{fontSize:13,fontWeight:600}}>{t.name}</div>
+            <div style={{fontSize:10,color:"#64748b",marginTop:2}}>
+              {(t.members||[]).length===0?"No members yet":(t.members||[]).map(m=>`${m.displayName||m.email} (P${m.playerRole})`).join(" · ")}
+            </div>
           </div>
+          <button onClick={async()=>{if(!confirm(`Delete team "${t.name}"?`))return;await deleteTeam(t._id);refreshTeams()}} style={{background:"none",border:"none",color:"#64748b",cursor:"pointer",fontSize:16,padding:"2px 6px"}}>×</button>
         </div>)}
       </div>}
 

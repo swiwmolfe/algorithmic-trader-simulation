@@ -77,6 +77,10 @@ export async function loadTeams(courseSection) {
   return snap.docs.map(d => ({ ...d.data(), _id: d.id }));
 }
 
+export async function deleteTeam(teamId) {
+  await deleteDoc(doc(db, 'teams', teamId));
+}
+
 export async function joinTeam(teamId, uid, displayName, email, playerRole) {
   const ref = doc(db, 'teams', teamId);
   const snap = await getDoc(ref);
